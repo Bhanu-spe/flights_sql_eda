@@ -24,5 +24,5 @@ if st.button('check chart'):
     airline =db.daily_airlines(selected_air)
 
     df=pd.DataFrame(airline,columns=['date','frequency'])
-    fig2=px.line(df,x='date',y='frequency',color='frequency',title='DAILY AIRLINES')
+    fig2=px.line(df,x='date',y='frequency',title='DAILY AIRLINES')
     st.plotly_chart(fig2,use_container_width=True)

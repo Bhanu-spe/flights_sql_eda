@@ -20,9 +20,9 @@ class DB:
     def fetch_city_names(self):
 
         self.mycursor.execute("""
-            SELECT DISTINCT(Source) FROM flights_cleaned
+            SELECT DISTINCT(`from`) FROM flights
             UNION
-            SELECT DISTINCT(Destination) FROM flights_cleaned
+            SELECT DISTINCT(`to`) FROM flights
         """)
         data=self.mycursor.fetchall()
         city=[]
@@ -35,12 +35,12 @@ class DB:
 
                         WITH DAILY_FLIGHTS AS (
                                                 
-                                                SELECT Airline,Source,Destination,Route,Dep_Time,AVG(Price) AS PRICE FROM flights_cleaned
-                                                WHERE dayname((DATE(Date_of_Journey)))=dayname('{}')
-                                                GROUP BY Airline,Source,Destination,Route,Dep_Time
-                                                HAVING COUNT(*)>(SELECT COUNT(DISTINCT(Date_of_Journey))/7 FROM flights_cleaned))
+                                                SELECT airline,flight_num,`from`,`to`,dep_time,arr_time FROM flights
+                                                WHERE DAYNAME(STR_TO_DATE(`flight date`, '%d-%m-%Y'))=DAYNAME('{}')
+                                                GROUP  BY airline,flight_num,`from`,`to`,dep_time,arr_time
+                                                HAVING COUNT(*)>=(SELECT COUNT(DISTINCT(`flight date`))/7 FROM flights))
                         SELECT * FROM DAILY_FLIGHTS        
-                        WHERE Source='{}' AND Destination='{}' 
+                        WHERE `from`='{}' AND `to`='{}' 
                                         
 
 
@@ -50,7 +50,7 @@ class DB:
 
     def fetch_airlines(self):
         self.mycursor.execute("""
-            SELECT Airline FROM flights_cleaned
+            SELECT airline FROM flights
         """)
         data=self.mycursor.fetchall()
         airlines=[]
@@ -62,11 +62,11 @@ class DB:
     def busy_city(self):
         self.mycursor.execute("""
             
-            SELECT Source,COUNT(*) FROM (SELECT Source FROM flights_cleaned
-                                         UNION ALL 
-                                         SELECT Destination FROM flights_cleaned) AS t1
-            GROUP BY Source
-            ORDER BY COUNT(*) DESC
+                            SELECT `from`,COUNT(*) FROM (SELECT `from` FROM flights
+                                                                     UNION ALL 
+                                                                     SELECT `to` FROM flights) AS t1
+                                        GROUP BY `from`
+                                        ORDER BY COUNT(*) DESC
         """)
         data=self.mycursor.fetchall()
         return data
@@ -75,23 +75,23 @@ class DB:
         if airline=='all':
 
             self.mycursor.execute("""
-                SELECT Date_of_Journey,COUNT(*) FROM flights_cleaned
-                GROUP BY Date_of_Journey
-                ORDER BY Date_of_Journey
+                SELECT `flight date`,COUNT(*) FROM flights
+                GROUP BY `flight date`
+                ORDER BY STR_TO_DATE(`flight date`, '%d-%m-%Y')
             """)
         else:
             self.mycursor.execute("""
-                            SELECT Date_of_Journey,COUNT(*) FROM flights_cleaned
-                            WHERE Airline='{}'
-                            GROUP BY Date_of_Journey
-                            ORDER BY Date_of_Journey
+                            SELECT `flight date`,COUNT(*) FROM flights
+                            WHERE airline='{}'
+                            GROUP BY `flight date`
+                            ORDER BY STR_TO_DATE(`flight date`, '%d-%m-%Y')
                             
                         """.format(airline))
         data=self.mycursor.fetchall()
         return data
     def all_airlines(self):
         self.mycursor.execute("""
-            SELECT DISTINCT(Airline) FROM flights_cleaned
+            SELECT DISTINCT(airline) FROM flights
         """)
         data=self.mycursor.fetchall()
         airlines=[]

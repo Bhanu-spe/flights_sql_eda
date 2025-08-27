@@ -19,8 +19,8 @@ password = quote_plus(password)
 
 engine = create_engine(f"mysql+pymysql://{user}:{password}@{host}/{database}")
 
-df = pd.read_csv('flights.csv')
+df = pd.read_csv('goibibo_flights_data.csv')
 
-df.to_sql('flights_cleaned', con=engine, index=False,if_exists='replace')
+df.to_sql('flights', con=engine, index=False,if_exists='replace')
 
 print("Data uploaded successfully!")
